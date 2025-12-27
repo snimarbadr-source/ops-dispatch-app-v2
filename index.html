@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>توزيع الوحدات - استلام العمليات</title>
+  <style>
+    :root{--bg:#0b0f14;--card:#111827;--muted:#93a4b8;--text:#e7eef9;--accent:#22c55e;--border:#1f2a3a;}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:linear-gradient(180deg,#070a0f, #0b0f14 30%, #070a0f); color:var(--text);}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px;}
+    .top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    .title{font-size:20px;font-weight:700;}
+    .sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}.sticky{position:static}}
+    .card{background:rgba(17,24,39,.78);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter: blur(8px);}
+    .card h2{margin:0 0 10px 0;font-size:16px}
+    .card .p{padding:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input, select, textarea, button{
+      background:#0b1220;border:1px solid #24324a;color:var(--text);
+      border-radius:12px;padding:10px 12px;font-size:14px;outline:none;
+    }
+    input::placeholder, textarea::placeholder{color:#6c7f98}
+    textarea{width:100%;min-height:92px;resize:vertical}
+    button{cursor:pointer}
+    .btn{background:#0b1220}
+    .btnPrimary{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#1a7f46;}
+    .btnDanger{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#ef4444;}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid #2a3a55;background:#0b1220;color:var(--muted);font-size:12px}
+    .table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    .tr{background:#0b1220;border:1px solid #24324a;border-radius:14px}
+    .tr td{padding:10px}
+    .tr td:first-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
+    .tr td:last-child{border-top-left-radius:14px;border-bottom-left-radius:14px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .muted{color:var(--muted)}
+    .sticky{position:sticky;top:12px}
+    .final{white-space:pre-wrap;direction:rtl;text-align:right;background:#070b12;border:1px solid #24324a;border-radius:14px;padding:12px;font-size:13px;line-height:1.65}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .divider{height:1px;background:#1f2a3a;margin:12px 0}
+    .ok{color:#86efac}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="title">توزيع الوحدات – استلام العمليات</div>
+        <div class="sub">ارفع صورة القائمة أو ألصق نص (الاسم ثم الكود). الافتراضي: <span class="ok">مستشفى لوس</span> + <span class="ok">في الخدمة</span>. زر النسخ يطلع لك النموذج النهائي جاهز.</div>
+      </div>
+      <div class="row">
+        <span class="pill">OCR عربي/إنجليزي (محسن)</span>
+        <span class="pill">توحيد الأكواد تلقائيًا</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="p">
+          <h2>الإدخال</h2>
+          <div class="row" style="margin-bottom:10px">
+            <label class="pill">رفع صورة</label>
+            <input id="imgInput" type="file" accept="image/*" />
+            <button id="btnOcr" class="btnPrimary">استخراج من الصورة</button>
+            <span id="ocrStatus" class="muted"></span>
+          </div>
+
+          <div class="row" style="margin-bottom:10px">
+            <div style="flex:1;min-width:220px">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">المستلم</div>
+              <input id="receiver" placeholder="مثال: محمد تبر | D1" style="width:100%"/>
+            </div>
+            <div style="flex:1;min-width:220px">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">النائب</div>
+              <input id="deputy" placeholder="مثال: شيرو هارتو | D2" style="width:100%"/>
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:10px">
+            <div style="flex:1;min-width:320px">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">نص مستخرج / لصق يدوي (للمراجعة)</div>
+              <textarea id="rawText" placeholder="الصق هنا أو اتركه يتعبى من OCR..."></textarea>
+              <div class="hint">المطلوب سطور مثل: <span class="mono">سياف الاعور DA1</span> أو <span class="mono">سياف الاعور | DA1</span>. سيتم تحويلها إلى <span class="mono">سياف الاعور | DA1</span>.</div>
+            </div>
+            <div style="min-width:260px;flex:0.9">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">خيارات سريعة</div>
+              <button id="btnParse" class="btn">تحويل النص إلى قائمة (اسم | كود)</button>
+              <div style="height:10px"></div>
+              <button id="btnAddAll" class="btnPrimary">إضافة الكل للجدول</button>
+              <div style="height:10px"></div>
+              <button id="btnClearAll" class="btnDanger">مسح الكل</button>
+              <div class="divider"></div>
+              <div class="muted" style="font-size:12px">قائمة التحويل (Preview)</div>
+              <div id="preview" class="final" style="min-height:120px"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <h2>جدول التوزيع</h2>
+          <div class="hint">غيّر المستشفى/الحالة بنقرة. إذا اخترت <b>خارج الخدمة</b> ينتقل تلقائيًا لقسم خارج الخدمة.</div>
+
+          <table class="table" id="unitTable">
+            <thead>
+              <tr class="muted" style="font-size:12px">
+                <th style="text-align:right;padding:0 10px">الاسم | الكود</th>
+                <th style="text-align:right;padding:0 10px">المستشفى</th>
+                <th style="text-align:right;padding:0 10px">الحالة</th>
+                <th style="text-align:right;padding:0 10px">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="unitTbody"></tbody>
+          </table>
+
+        </div>
+      </div>
+
+      <div class="card sticky">
+        <div class="p">
+          <h2>النتيجة النهائية</h2>
+          <div class="row" style="margin-bottom:10px">
+            <span class="pill">الميدان: <b id="fieldCount">0</b></span>
+            <span class="pill">خارج الخدمة: <b id="offCount">0</b></span>
+            <button id="btnCopy" class="btnPrimary">نسخ النموذج</button>
+          </div>
+          <div id="finalText" class="final"></div>
+          <div class="hint">نفس تنسيق رسالتك: مستشفيات + خارج الخدمة + جاهزين + الملاحظات.</div>
+          <div class="divider"></div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px">الملاحظات</div>
+          <input id="notes" placeholder="مثال: تحديث" style="width:100%"/>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
